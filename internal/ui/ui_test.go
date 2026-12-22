@@ -130,7 +130,7 @@ func TestFitPicksLargestTiles(t *testing.T) {
 func TestSpritesMatchTheirTiles(t *testing.T) {
 	t.Parallel()
 	for _, ts := range tilesets {
-		sprites := [][]string{ts.goal, ts.box, ts.home}
+		sprites := [][]string{ts.goal, ts.box}
 		for _, d := range []game.Dir{game.Up, game.Down, game.Left, game.Right} {
 			sprites = append(sprites, ts.player(d, false, false))
 		}

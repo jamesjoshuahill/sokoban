@@ -9,11 +9,11 @@ import (
 	"github.com/jamesjoshuahill/sokoban/internal/game"
 )
 
-// tileset draws squares at one size. Every kind of square has its own shape as
-// well as its own colour, so the game can be played without colour.
+// tileset draws squares at one size. Walls, goals, boxes and the player differ in
+// shape as well as colour; a box on a goal differs from other boxes by colour alone.
 type tileset struct {
-	w, h            int
-	goal, box, home []string
+	w, h      int
+	goal, box []string
 }
 
 // tilesets are ordered from largest to smallest.
@@ -21,20 +21,17 @@ var tilesets = []tileset{
 	{
 		w: 6, h: 3,
 		goal: []string{"┌    ┐", "  ··  ", "└    ┘"},
-		box:  []string{"╔════╗", "║    ║", "╚════╝"},
-		home: []string{"╭────╮", "│    │", "╰────╯"},
+		box:  []string{"╭────╮", "│    │", "╰────╯"},
 	},
 	{
 		w: 4, h: 2,
 		goal: []string{"┌  ┐", "└  ┘"},
-		box:  []string{"╔══╗", "╚══╝"},
-		home: []string{"╭──╮", "╰──╯"},
+		box:  []string{"╭──╮", "╰──╯"},
 	},
 	{
 		w: 2, h: 1,
 		goal: []string{"<>"},
-		box:  []string{"[]"},
-		home: []string{"()"},
+		box:  []string{"()"},
 	},
 }
 
@@ -93,11 +90,11 @@ func drawBoard(g *game.Game, t tileset, p palette, a *animator, facing game.Dir)
 		if a.step.Outcome == game.Pushed && a.step.Box == i {
 			x, y = x+dx, y+dy
 		}
-		sprite, colours := t.box, p.box
+		colours := p.box
 		if b.At(pos) == game.Goal {
-			sprite, colours = t.home, p.home
+			colours = p.home
 		}
-		c.draw(x, y, sprite, glow(colours, a.glow(i)))
+		c.draw(x, y, t.box, glow(colours, a.glow(i)))
 	}
 
 	pos := g.Player()

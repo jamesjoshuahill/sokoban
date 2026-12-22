@@ -38,7 +38,6 @@ them freely.
 ## Options
 
 - `--no-animation` turns off animation
-- `NO_COLOR=1` turns off colour; every piece also has its own shape
 
 Progress is saved in `sokoban/progress.json` in your configuration folder:
 `~/Library/Application Support` on macOS, `~/.config` on Linux and `%AppData%`
