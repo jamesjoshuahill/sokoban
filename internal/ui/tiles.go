@@ -22,19 +22,19 @@ var tilesets = []tileset{
 		w: 6, h: 3,
 		goal: []string{"┌    ┐", "  ··  ", "└    ┘"},
 		box:  []string{"╔════╗", "║    ║", "╚════╝"},
-		home: []string{"╔════╗", "║████║", "╚════╝"},
+		home: []string{"╭────╮", "│    │", "╰────╯"},
 	},
 	{
 		w: 4, h: 2,
 		goal: []string{"┌  ┐", "└  ┘"},
 		box:  []string{"╔══╗", "╚══╝"},
-		home: []string{"╔██╗", "╚██╝"},
+		home: []string{"╭──╮", "╰──╯"},
 	},
 	{
 		w: 2, h: 1,
 		goal: []string{"<>"},
 		box:  []string{"[]"},
-		home: []string{"▐▌"},
+		home: []string{"()"},
 	},
 }
 
