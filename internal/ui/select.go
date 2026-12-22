@@ -15,6 +15,7 @@ const (
 	levelWidth   = 5  // cells for each level number
 	previewWidth = 30 // the widest level
 	previewGap   = 3
+	previewInfo  = 5 // rows of text above the preview
 	selectChrome = 5 // rows around the list: tabs, blank, blank, notice, keys
 )
 
@@ -75,12 +76,13 @@ func (m *Model) viewSelect() string {
 		}
 	}
 
-	rows := max(1, m.height-selectChrome)
+	rows := m.listHeight()
 	body := m.viewLevels(rows)
 	if m.showsPreview() {
 		gap := strings.Repeat(" ", previewGap)
 		body = lipgloss.JoinHorizontal(lipgloss.Top, body, gap, m.viewSelected(rows))
 	}
+	body = lipgloss.NewStyle().Height(rows).Render(body)
 	return m.stack(
 		strings.Join(tabs, "    "),
 		"",
@@ -89,6 +91,21 @@ func (m *Model) viewSelect() string {
 		m.palette.accent.Render(m.notice),
 		m.help.ShortHelpView([]key.Binding{keys.choose, keys.tab, keys.enter, keys.back, keys.help, keys.quit}),
 	)
+}
+
+// listHeight is the rows given to the level list and preview. It is the same for
+// every level and set, so that nothing shifts as the selection moves.
+func (m *Model) listHeight() int {
+	rows, cols := 0, m.columns()
+	for _, set := range m.sets {
+		rows = max(rows, (len(set.Levels)+cols-1)/cols)
+		if m.showsPreview() {
+			for _, l := range set.Levels {
+				rows = max(rows, previewInfo+(l.Board.Height+1)/2)
+			}
+		}
+	}
+	return max(1, min(rows, m.height-selectChrome))
 }
 
 // viewLevels lists the level numbers, scrolled to keep the cursor in view.

@@ -284,3 +284,25 @@ func TestProgram(t *testing.T) {
 		t.Errorf("ended on level %s", got)
 	}
 }
+
+func TestLevelListStaysPut(t *testing.T) {
+	t.Parallel()
+	for _, size := range []tea.WindowSizeMsg{{Width: 80, Height: 24}, {Width: 140, Height: 50}, {Width: 50, Height: 40}} {
+		m := newModel(t, progress.InMemory(), false)
+		m.Update(size)
+		m.openSelect()
+		tabsRow := func() int {
+			before, _, _ := strings.Cut(screenText(m), "Microban 0/")
+			return strings.Count(before, "\n")
+		}
+		want := tabsRow()
+		for s, set := range m.sets {
+			for l := range set.Levels {
+				m.cursor = ref{s, l}
+				if got := tabsRow(); got != want {
+					t.Errorf("%d×%d: %s moves the list from row %d to %d", size.Width, size.Height, set.Levels[l].ID, want, got)
+				}
+			}
+		}
+	}
+}
