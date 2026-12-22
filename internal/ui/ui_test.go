@@ -134,6 +134,16 @@ func TestSpritesMatchTheirTiles(t *testing.T) {
 		for _, d := range []game.Dir{game.Up, game.Down, game.Left, game.Right} {
 			sprites = append(sprites, ts.player(d, false, false))
 		}
+		for _, pose := range ts.dance {
+			if len(pose) > ts.h {
+				t.Errorf("pose is taller than %d: %q", ts.h, pose)
+			}
+			for _, row := range pose {
+				if lipgloss.Width(row) != ts.w {
+					t.Errorf("pose isn't %d wide: %q", ts.w, row)
+				}
+			}
+		}
 		for _, s := range sprites {
 			got := strings.Join(s, "\n")
 			if lipgloss.Width(got) != ts.w || lipgloss.Height(got) != ts.h {
@@ -249,7 +259,7 @@ func TestAnimationNeverDelaysPlay(t *testing.T) {
 	if m.game.Moves() != 2 {
 		t.Errorf("got %d moves", m.game.Moves())
 	}
-	if cmd := m.anim.frame(now.Add(time.Second)); cmd != nil {
+	if cmd := m.anim.frame(frameMsg{now.Add(time.Second), m.anim.id}); cmd != nil {
 		t.Error("frames should stop once nothing moves")
 	}
 	if dx, dy := m.anim.offset(big); dx != 0 || dy != 0 {
@@ -304,5 +314,44 @@ func TestLevelListStaysPut(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestDanceFollowsCelebration(t *testing.T) {
+	t.Parallel()
+	m := newModel(t, progress.InMemory(), true)
+	now := time.Unix(1000, 0)
+	m.clock = func() time.Time { return now }
+	press(m, "enter")
+	press(m, walk(solution)...)
+
+	at := func(d time.Duration) tea.Cmd {
+		m.anim.running = false
+		return m.anim.frame(frameMsg{now.Add(d), m.anim.id})
+	}
+	at(300 * time.Millisecond)
+	if _, dancing := m.anim.beat(); dancing || m.anim.glow(1) == 0 {
+		t.Error("the boxes should finish glowing before the dance")
+	}
+	var poses []string
+	for i := range 4 {
+		if at(time.Second+time.Duration(i)*beatTime) == nil {
+			t.Fatal("the dance stopped")
+		}
+		if m.anim.glow(0) != 0 || m.anim.glow(1) != 0 {
+			t.Error("the boxes still glow during the dance")
+		}
+		poses = append(poses, screenText(m))
+	}
+	if poses[0] == poses[1] || poses[0] == poses[2] || poses[1] != poses[3] {
+		t.Error("the player should sway one way, crouch, sway the other way and crouch")
+	}
+
+	dropped := frameMsg{now.Add(2 * time.Second), m.anim.id}
+	press(m, "enter", "right")
+	started := m.anim.now
+	m.Update(dropped)
+	if _, dancing := m.anim.beat(); dancing || m.anim.now != started || !m.anim.running {
+		t.Error("the next level should start with nothing left of the dance")
 	}
 }

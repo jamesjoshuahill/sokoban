@@ -88,7 +88,7 @@ func (m *Model) move(d game.Dir) {
 	now := m.clock()
 	m.anim.move(now, step, landed)
 	if m.game.Solved() {
-		m.anim.startWave(now, len(m.game.Boxes()))
+		m.anim.celebrate(now, len(m.game.Boxes()))
 		m.finish()
 	}
 }

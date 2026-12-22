@@ -14,6 +14,7 @@ import (
 type tileset struct {
 	w, h      int
 	goal, box []string
+	dance     [][]string // one pose a beat; short poses crouch
 }
 
 // tilesets are ordered from largest to smallest.
@@ -22,16 +23,34 @@ var tilesets = []tileset{
 		w: 6, h: 3,
 		goal: []string{"╭╌╌╌╌╮", "╎    ╎", "╰╌╌╌╌╯"},
 		box:  []string{"╭────╮", "│    │", "╰────╯"},
+		dance: [][]string{
+			{"╭^^──╮", "╲    ╲", "╰────╯"},
+			{"╭─^^─╮", "╰────╯"},
+			{"╭──^^╮", "╱    ╱", "╰────╯"},
+			{"╭─^^─╮", "╰────╯"},
+		},
 	},
 	{
 		w: 4, h: 2,
 		goal: []string{"╭╌╌╮", "╰╌╌╯"},
 		box:  []string{"╭──╮", "╰──╯"},
+		dance: [][]string{
+			{"^^─╮", "╰──╯"},
+			{"(^^)"},
+			{"╭─^^", "╰──╯"},
+			{"(^^)"},
+		},
 	},
 	{
 		w: 2, h: 1,
 		goal: []string{"<>"},
 		box:  []string{"()"},
+		dance: [][]string{
+			{"^-"},
+			{"^^"},
+			{"-^"},
+			{"^^"},
+		},
 	},
 }
 
@@ -99,7 +118,11 @@ func drawBoard(g *game.Game, t tileset, p palette, a *animator, facing game.Dir)
 
 	pos := g.Player()
 	face := t.player(facing, b.At(pos) == game.Goal, g.Solved())
-	c.draw(pos.X*t.w+dx, pos.Y*t.h+dy, face, p.player)
+	if beat, ok := a.beat(); ok {
+		face = t.dance[beat%len(t.dance)]
+	}
+	feet := (pos.Y+1)*t.h + dy
+	c.draw(pos.X*t.w+dx, feet-len(face), face, p.player)
 	return c.String()
 }
 
