@@ -20,12 +20,12 @@ type tileset struct {
 var tilesets = []tileset{
 	{
 		w: 6, h: 3,
-		goal: []string{"┌    ┐", "  ··  ", "└    ┘"},
+		goal: []string{"╭╌╌╌╌╮", "╎    ╎", "╰╌╌╌╌╯"},
 		box:  []string{"╭────╮", "│    │", "╰────╯"},
 	},
 	{
 		w: 4, h: 2,
-		goal: []string{"┌  ┐", "└  ┘"},
+		goal: []string{"╭╌╌╮", "╰╌╌╯"},
 		box:  []string{"╭──╮", "╰──╯"},
 	},
 	{
