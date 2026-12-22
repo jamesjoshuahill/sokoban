@@ -63,13 +63,13 @@ func (t tileset) player(facing game.Dir, onGoal, happy bool) []string {
 	}
 	switch t.w {
 	case 6:
-		look := " " + eyes + " "
+		look := "─" + eyes + "─"
 		if facing == game.Left {
-			look = eyes + "  "
+			look = eyes + "──"
 		} else if facing == game.Right {
-			look = "  " + eyes
+			look = "──" + eyes
 		}
-		return []string{"╭────╮", "│" + look + "│", "╰────╯"}
+		return []string{"╭" + look + "╮", "│    │", "╰────╯"}
 	case 4:
 		return []string{"╭" + eyes + "╮", "╰──╯"}
 	default:
