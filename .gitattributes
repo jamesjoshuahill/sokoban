@@ -1,0 +1,2 @@
+# Published level files: keep their line endings.
+/internal/levels/data/* -text
